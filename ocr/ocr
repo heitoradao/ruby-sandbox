@@ -1,0 +1,42 @@
+#! ruby
+
+require 'ollama'
+require 'base64'
+
+if $stdout.tty?
+  require 'tty-markdown'
+  require 'clipboard'
+end
+
+
+
+def do_ocr(filename)
+  raise 'File not found.' if !File.exist?(filename)
+
+  ollama = Ollama::Client.new(timeout: 1800)
+
+  raw = File.binread(filename)
+  b64 = Base64.strict_encode64(raw)
+  resp = ollama.completion.generate(
+    model: 'glm-ocr',
+    prompt: "Transcribe this image in plain text",
+    images: [b64]
+  )
+
+  md = resp.result['response']
+end
+
+
+# files = Dir.glob(ARGV.shift)
+filename = ARGV.shift
+md = do_ocr(filename)
+
+
+if $stdout.tty?
+  resp_ansi_formatted = TTY::Markdown.parse(md)
+  puts resp_ansi_formatted
+  Clipboard.copy md
+else
+  puts md
+end
+
