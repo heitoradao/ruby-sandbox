@@ -19,7 +19,7 @@ def do_ocr(filename)
   b64 = Base64.strict_encode64(raw)
   resp = ollama.completion.generate(
     model: 'glm-ocr',
-    prompt: "Transcribe this image in plain text",
+    prompt: "Transcribe this image.",
     images: [b64]
   )
 
@@ -33,10 +33,10 @@ md = do_ocr(filename)
 
 
 if $stdout.tty?
-  resp_ansi_formatted = TTY::Markdown.parse(md)
-  puts resp_ansi_formatted
-  Clipboard.copy md
+  puts TTY::Markdown.parse(md)
 else
   puts md
 end
+
+Clipboard.copy md
 
