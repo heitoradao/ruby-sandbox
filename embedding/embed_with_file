@@ -1,0 +1,67 @@
+#!/usr/bin/env ruby
+# Calcula o embeddings de um arquivo qualquer (imagem|audio).
+
+require 'dotenv/load'
+require 'ruby_llm'
+require 'json'
+require 'optparse'
+
+options = {
+  format: 'json',
+  help: false
+}
+
+program_name = File.basename(__FILE__)
+
+parser = OptionParser.new do |opts|
+  opts.banner = "usage: #{program_name} [OPTIONS]"
+  opts.separator ''
+  opts.on('-f', '--format=FORMAT', '(json|marshal)') do |format|
+    options[:format] = format
+  end
+
+  opts.on('-h', '--help') do
+    options[:help] = true
+  end
+
+  opts.separator <<-TXT
+
+    example:
+      #{program_name} some_music.mp3
+      #{program_name} some_image.png
+  TXT
+end
+
+parser.parse!
+
+if options[:help]
+  puts parser
+  exit 0
+end
+
+RubyLLM.configure do |config|
+  config.ollama_api_base = ENV.fetch('OLLAMA_API_BASE', 'http://localhost:11434/v1')
+end
+
+# O embeddinggemma só aceita texto; para imagens é preciso um modelo multimodal.
+model = ENV.fetch('OLLAMA_IMAGE_EMBEDDING_MODEL') do
+  abort 'Defina OLLAMA_IMAGE_EMBEDDING_MODEL com um modelo de embedding multimodal do Ollama.'
+end
+
+file = ARGV.fetch(0) { abort "Uso: #{$PROGRAM_NAME} caminho/da/imagem.png [texto opcional]" }
+abort "Arquivo não encontrado: #{file}" unless File.exist?(file)
+text = ARGV[1..]&.join(' ').to_s
+
+embedding = RubyLLM.embed(text,
+                          model: model,
+                          provider: :ollama,
+                          assume_model_exists: true,
+                          with: file)
+
+vector = embedding.vectors
+# puts "Modelo:      #{embedding.model}"
+# puts "Imagem:      #{image}"
+# puts "Dimensões:   #{vector.length}"
+#puts JSON.generate(data: vector.map { |v| v.round(5) }.inspect)
+puts JSON.generate(data: vector)
+#puts Marshal.dump vector
