@@ -7,6 +7,8 @@ RubyLLM.configure do |config|
   config.ollama_api_base = ENV.fetch('OLLAMA_API_BASE', 'http://localhost:11434/v1')
 end
 
+RubyLLM::OpenTelemetry.enable
+
 model = ENV.fetch('OLLAMA_EMBEDDING_MODEL', 'embeddinggemma-2')
 text = ARGV.empty? ? 'Ruby é uma linguagem de programação dinâmica e expressiva.' : ARGV.join(' ')
 

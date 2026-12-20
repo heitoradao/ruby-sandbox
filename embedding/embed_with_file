@@ -59,9 +59,19 @@ embedding = RubyLLM.embed(text,
                           with: file)
 
 vector = embedding.vectors
-# puts "Modelo:      #{embedding.model}"
-# puts "Imagem:      #{image}"
-# puts "Dimensões:   #{vector.length}"
+h = {
+  model: embedding.model,
+  timestamp: Time.now,
+  file: file,
+  embedding: vector
+}
+
+if options[:format] == 'marshal'
+  puts Marshal.dump h
+else
+  j = JSON.generate h
+  puts j
+end
+
+__END__
 #puts JSON.generate(data: vector.map { |v| v.round(5) }.inspect)
-puts JSON.generate(data: vector)
-#puts Marshal.dump vector

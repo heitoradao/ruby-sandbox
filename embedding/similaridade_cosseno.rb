@@ -13,14 +13,15 @@ def cosine_similarity(vec_a, vec_b)
   dot_product / (magnitude_a * magnitude_b)
 end
 
-v1 = [1.0, 2.0, 3.0]
-v2 = [1.0, 2.0, 3.0]
-v3 = [3.0, -2.0, 1.0]
 
-puts cosine_similarity(v1, v2)
-# => 1.0
+if __FILE__ == $PROGRAM_NAME
+  v1 = [1.0, 2.0, 3.0]
+  v2 = [1.0, 2.0, 3.0]
+  v3 = [3.0, -2.0, 1.0]
 
-puts cosine_similarity(v1, v3)
-# => 0.2857142857142857
+  puts cosine_similarity(v1, v2)
+  # => 1.0
 
-
+  puts cosine_similarity(v1, v3)
+  # => 0.2857142857142857
+end
