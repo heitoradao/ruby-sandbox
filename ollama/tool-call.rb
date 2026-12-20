@@ -12,8 +12,7 @@ RubyLLM.configure do |config|
 end
 
 
-model = ENV.fetch("OLLAMA_MODEL", #"granite4.2")
-                  "gemma4")
+model = ENV.fetch("OLLAMA_MODEL", "gemma4")
 chat = RubyLLM.chat(model: model, provider: :ollama, assume_model_exists: true)
 chat.with_tools(Calculator, CurrentTime)
 
