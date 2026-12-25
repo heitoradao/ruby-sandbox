@@ -1,0 +1,23 @@
+#!/usr/bin/env ruby
+
+require 'dotenv/load'
+require "ruby_llm"
+require 'tty-markdown'
+
+RubyLLM.configure do |config|
+  config.ollama_api_base = ENV.fetch("OLLAMA_API_BASE", "http://localhost:11434/v1")
+  config.request_timeout = 1800
+  #config.max_time_??? = 1800
+end
+
+
+model = ENV.fetch("OLLAMA_MODEL", "bonsai-2")
+chat = RubyLLM.chat(model: model,
+                    provider: :ollama,
+                    assume_model_exists: true)
+
+resp chat.ask("What's in this image?",
+              with: [ARGV.shift])
+
+puts TTY::Markdown.parse resp.content
+

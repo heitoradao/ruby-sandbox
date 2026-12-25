@@ -1,0 +1,87 @@
+#!/usr/bin/env ruby
+# Descreve uma imagem.
+
+require 'dotenv/load'
+require 'ruby_llm'
+require 'json'
+require 'optparse'
+# require 'clipboard'
+
+options = {
+  format: 'json',
+  help: false
+}
+
+program_name = File.basename(__FILE__)
+
+parser = OptionParser.new do |opts|
+  opts.banner = "usage: #{program_name} [OPTIONS]"
+  opts.separator ''
+  opts.on('-f', '--format=FORMAT', '(json|marshal)') do |format|
+    options[:format] = format
+  end
+
+  opts.on('-h', '--help') do
+    options[:help] = true
+  end
+
+  opts.separator <<-TXT
+
+    example:
+      #{program_name} some_image.png
+  TXT
+      #{program_name} some_music.mp3
+end
+
+parser.parse!
+
+if options[:help]
+  puts parser
+  exit 0
+end
+
+
+
+
+RubyLLM.configure do |config|
+  config.ollama_api_base = ENV.fetch('OLLAMA_API_BASE', 'http://localhost:11434/v1')
+  config.request_timeout = 3600
+end
+
+# model = 'gemma4'
+model = 'bonsai-2'
+
+chat = RubyLLM.chat(model: model,
+                    provider: :ollama,
+                    assume_model_exists: true)
+
+resp = chat.ask("What's in this image?",
+                with: Dir[ARGV.shift])
+
+if $stdout.tty?
+  begin
+    require 'tty-markdown'
+    puts TTY::Markdown.parse resp.content
+  rescue
+    puts resp.content
+  end
+else
+  puts resp.content
+end
+
+__END__
+vector = embedding.vectors
+h = {
+  model: embedding.model,
+  timestamp: Time.now,
+  file: file,
+  embedding: vector
+}
+
+if options[:format] == 'marshal'
+  puts Marshal.dump h
+else
+  j = JSON.generate h
+  puts j
+end
+
